@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>瑶海天地面包节 · 终极向导</title>
+    <style>
+        :root {
+            --primary: #C97B42; /* 焦糖色 */
+            --primary-light: #FAD8B2;
+            --bg-color: #FFF9F4;
+            --card-bg: #FFFFFF;
+            --text-main: #3D3D3D;
+            --text-sub: #8A8A8A;
+            --safe-area-bottom: env(safe-area-inset-bottom);
+        }
+        
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            padding-bottom: calc(70px + var(--safe-area-bottom));
+            overflow-x: hidden;
+        }
+
+        /* 启动弹窗 */
+        .welcome-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        
+        .welcome-modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .welcome-content {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 30px;
+            margin: 20px;
+            max-width: 320px;
+            text-align: center;
+            border: 1px solid rgba(201, 123, 66, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        
+        .welcome-modal.show .welcome-content {
+            transform: scale(1);
+        }
+        
+        .welcome-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .welcome-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .welcome-text {
+            font-size: 14px;
+            color: var(--text-main);
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+        
+        .welcome-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .welcome-btn:hover {
+            background: #b87a3a;
+            transform: scale(1.05);
+        }
+        
+        .welcome-btn:active {
+            transform: scale(0.95);
+        }
+
+        .container { max-width: 480px; margin: 0 auto; padding: 15px; }
+
+        /* 头部 */
+        .header {
+            background: linear-gradient(160deg, #FF8C42, #E06C2C);
+            color: white;
+            border-radius: 20px;
+            padding: 25px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 20px rgba(224, 108, 44, 0.25);
+        }
+        .header h1 { margin: 0 0 10px 0; font-size: 24px; }
+        .header p { margin: 5px 0; font-size: 14px; opacity: 0.95; }
+        .header .tag { background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 20px; font-size: 12px; margin-right: 5px; }
+
+        /* 核心信息卡 */
+        .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 25px; }
+        .info-card { background: var(--card-bg); border-radius: 12px; padding: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-align: center; }
+        .info-card .label { font-size: 12px; color: var(--text-sub); }
+        .info-card .value { font-size: 16px; font-weight: bold; color: var(--primary); margin-top: 5px; }
+
+        /* 内容区域 */
+        .content-section { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .content-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 面包推荐列表 */
+        h2.section-title { font-size: 18px; margin: 25px 0 15px 0; padding-left: 10px; border-left: 4px solid var(--primary); }
+        
+        .brand-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            border: 1px solid #f0f0f0;
+        }
+        .brand-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #eee; }
+        .brand-name { font-weight: bold; font-size: 17px; }
+        .brand-city { font-size: 12px; color: var(--text-sub); background: #f7f7f7; padding: 2px 8px; border-radius: 4px; }
+        
+        .product-list { list-style: none; padding: 0; margin: 0; }
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f9f9f9;
+            transition: all 0.2s;
+        }
+        .product-item:last-child { border-bottom: none; }
+        .product-item:active { transform: scale(0.98); }
+        .product-name { 
+            font-size: 14px; 
+            cursor: pointer;
+            flex: 1;
+            margin-right: 10px;
+            padding: 4px 0;
+            transition: color 0.2s;
+        }
+        .product-name:hover { color: var(--primary); }
+        .product-price { font-size: 14px; font-weight: bold; color: #E06C2C; white-space: nowrap; }
+        .hot { color: #e74c3c; font-weight: bold; font-size: 12px; margin-left: 5px; }
+
+        /* 价格分析 & 攻略 */
+        .analysis-box {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+        .analysis-box h3 { margin: 0 0 15px 0; color: var(--primary); font-size: 16px; }
+        .analysis-box ul { padding-left: 20px; margin: 0; }
+        .analysis-box li { margin-bottom: 10px; font-size: 14px; }
+        .analysis-box strong { color: #D9534F; } /* 红色高亮 */
+        .analysis-box .tip-tag { background: #FFF3E0; color: #FF8F00; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+
+        /* 清单编辑区域 */
+        .checklist-input { display: flex; margin-bottom: 15px; }
+        .checklist-input input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; }
+        .checklist-input button { margin-left: 10px; padding: 0 15px; background: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
+        .checklist-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+        .checklist-item input[type="checkbox"] { width: 20px; height: 20px; margin-right: 10px; accent-color: var(--primary); }
+        .checklist-item label { flex: 1; font-size: 14px; }
+        .checklist-item.done label { text-decoration: line-through; color: var(--text-sub); }
+        .checklist-item button { background: none; border: none; color: #ff6b6b; font-size: 14px; cursor: pointer; padding: 5px; }
+        
+        /* 地图样式 */
+        .map-info p { margin: 8px 0; font-size: 14px; }
+        .map-info strong { color: var(--primary); }
+
+        /* 底部 */
+        .footer { text-align: center; color: var(--text-sub); font-size: 12px; padding: 30px 0 20px; }
+
+        /* 底部导航 */
+        .bottom-bar { 
+            position: fixed; 
+            bottom: 0; 
+            left: 0; 
+            right: 0; 
+            background: white; 
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1); 
+            display: flex; 
+            justify-content: space-around; 
+            padding: 10px 0; 
+            padding-bottom: calc(10px + var(--safe-area-bottom)); 
+            z-index: 100; 
+        }
+        .bar-item { 
+            text-align: center; 
+            font-size: 12px; 
+            color: #999; 
+            background: none; 
+            border: none; 
+            outline: none; 
+            cursor: pointer; 
+            flex: 1;
+        }
+        .bar-item span { font-size: 20px; display: block; margin-bottom: 2px; }
+        .bar-item.active { color: var(--primary); font-weight: bold; }
+    </style>
+</head>
+<body>
+    <!-- 启动弹窗 -->
+    <div class="welcome-modal show" id="welcomeModal">
+        <div class="welcome-content">
+            <div class="welcome-icon">🥐</div>
+            <div class="welcome-title">准备好了吗？</div>
+            <div class="welcome-text">让我们一起去探索面包世界！</div>
+            <button class="welcome-btn" onclick="closeWelcomeModal()">确 定</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 1. 首页 Section -->
+        <div id="home" class="content-section active">
+            <div class="header">
+                <h1>🥐 美好的面包节</h1>
+                <p>📍 瑶海天地 HAI STREET 中央大道</p>
+                <p>📅 4月24日 - 4月26日</p>
+                <p style="margin-top: 10px;">
+                    <span class="tag">免门票</span>
+                    <span class="tag">免费试吃</span>
+                    <span class="tag">集章换礼</span>
+                </p>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-card"><div class="label">人均预算</div><div class="value">¥50 - 80</div></div>
+                <div class="info-card"><div class="label">品牌数量</div><div class="value">100+ 家</div></div>
+                <div class="info-card"><div class="label">首次来肥</div><div class="value">近90%</div></div>
+                <div class="info-card"><div class="label">薅羊毛</div><div class="value" style="color:#27ae60;">冰箱贴/帆布袋</div></div>
+            </div>
+
+            <div class="analysis-box">
+                <h3>🚨 避坑指南</h3>
+                <ul>
+                    <li>热门店（陈开心、南风窗）建议<strong>上午11点前</strong>去。</li>
+                    <li>自带环保袋，面包真的很多！</li>
+                    <li>备点现金，以防现场网络拥堵。</li>
+                    <li>面包无防腐剂，2天内吃完，吃不完冷冻。</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 2. 清单 Section -->
+        <div id="list" class="content-section">
+            <h2 class="section-title">📋 我的采购清单</h2>
+            <div class="brand-card">
+                <div class="checklist-stats">
+                    <span>已选 <strong id="totalCount">0</strong> 项，已完成 <strong id="doneCount">0</strong> 项</span>
+                    <button onclick="clearChecklist()">清空</button>
+                </div>
+                <div class="checklist-input">
+                    <input type="text" id="newItemInput" placeholder="输入想买的面包，如：泡菜贝果">
+                    <button onclick="addItem()">添加</button>
+                </div>
+                <div id="checklist">
+                    <!-- 默认推荐清单 -->
+                    <div class="checklist-item">
+                        <input type="checkbox" onchange="toggleDone(this)">
+                        <label>陈开心：泡菜牛板筋贝果 (¥18-22) ⭐</label>
+                        <button onclick="removeItem(this)">✕</button>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" onchange="toggleDone(this)">
+                        <label>春日谷：抹茶柚子米面包 (¥10-15)</label>
+                        <button onclick="removeItem(this)">✕</button>
+                    </div>
+                    <div class="checklist-item">
+                        <input type="checkbox" onchange="toggleDone(this)">
+                        <label>南风窗：芝士火腿蛋皮 (¥15-20)</label>
+                        <button onclick="removeItem(this)">✕</button>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="section-title">🏆 全品牌推荐参考</h2>
+            
+            <!-- 咸口主食类 -->
+            <div class="brand-card">
+                <div class="brand-header">
+                    <span class="brand-name">🍞 咸口主食类</span>
+                    <span class="brand-city">适合当正餐/早餐</span>
+                </div>
+                <ul class="product-list">
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('陈开心：泡菜牛板筋贝果 (¥18-22)')">泡菜牛板筋贝果 <span class="hot">🔥必吃</span></span>
+                        <span class="product-price">¥18-22</span>
+                    </li>
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('陈开心：泰式打抛肉碱水球 (¥20-25)')">泰式打抛肉碱水球</span>
+                        <span class="product-price">¥20-25</span>
+                    </li>
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('自然熟：泰式打抛牛肉恰巴塔 (¥20-25)')">泰式打抛牛肉恰巴塔</span>
+                        <span class="product-price">¥20-25</span>
+                    </li>
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('南风窗：芝士火腿蛋皮 (¥15-20)')">芝士火腿蛋皮</span>
+                        <span class="product-price">¥15-20</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 甜口小食类 -->
+            <div class="brand-card">
+                <div class="brand-header">
+                    <span class="brand-name">🍰 甜口小食类</span>
+                    <span class="brand-city">适合下午茶/分享</span>
+                </div>
+                <ul class="product-list">
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('南风窗：莓尼椰 (¥18-22)')">莓尼椰</span>
+                        <span class="product-price">¥18-22</span>
+                    </li>
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('南风窗：抹茶树莓流心 (¥20-25)')">抹茶树莓流心</span>
+                        <span class="product-price">¥20-25</span>
+                    </li>
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('黄油与幸福：烤布蕾三明治 (¥30-38)')">烤布蕾三明治</span>
+                        <span class="product-price">¥30-38</span>
+                    </li>
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('Farm Letter：香蕉布朗尼烤布蕾三明治 (¥15-20)')">香蕉布朗尼烤布蕾三明治</span>
+                        <span class="product-price">¥15-20</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 糯叽叽专属类 -->
+            <div class="brand-card">
+                <div class="brand-header">
+                    <span class="brand-name">🍡 糯叽叽专属类</span>
+                    <span class="brand-city">适合喜欢软糯口感</span>
+                </div>
+                <ul class="product-list">
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('Farm Letter：斑斓芒果烤布蕾三明治 (¥15-20)')">斑斓芒果烤布蕾三明治 <span class="hot">🔥全网首创</span></span>
+                        <span class="product-price">¥15-20</span>
+                    </li>
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('Farm Letter：糯唧唧布丁大福 (¥12-18)')">糯唧唧布丁大福</span>
+                        <span class="product-price">¥12-18</span>
+                    </li>
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('Farm Letter：新荣记同款杏仁薄脆 (¥12-18)')">新荣记同款杏仁薄脆</span>
+                        <span class="product-price">¥12-18</span>
+                    </li>
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('春日谷：抹茶柚子米面包 (¥10-15)')">抹茶柚子米面包</span>
+                        <span class="product-price">¥10-15</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 高性价比日常类 -->
+            <div class="brand-card">
+                <div class="brand-header">
+                    <span class="brand-name">💰 高性价比日常类</span>
+                    <span class="brand-city">适合当早餐/零食</span>
+                </div>
+                <ul class="product-list">
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('春日谷：招牌大鼓 (¥12-15)')">招牌大鼓</span>
+                        <span class="product-price">¥12-15</span>
+                    </li>
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('五月面包社：卜卜面包 (¥10-15)')">卜卜面包</span>
+                        <span class="product-price">¥10-15</span>
+                    </li>
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('五月面包社：六色米面包 (¥15-20)')">六色米面包</span>
+                        <span class="product-price">¥15-20</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 伴手礼/正餐级 -->
+            <div class="brand-card">
+                <div class="brand-header">
+                    <span class="brand-name">🎁 伴手礼/正餐级</span>
+                    <span class="brand-city">适合送礼或当正餐</span>
+                </div>
+                <ul class="product-list">
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('黄油与幸福：斑斓杨枝甘露三明治 (¥35-45)')">斑斓杨枝甘露三明治</span>
+                        <span class="product-price">¥35-45</span>
+                    </li>
+                    <li class="product-item">
+                        <span class="product-name" onclick="addProductFromRecommend('Farm Letter：斑斓芒果烤布蕾三明治 (¥15-20)')">斑斓芒果烤布蕾三明治</span>
+                        <span class="product-price">¥15-20</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 3. 地图 Section -->
+        <div id="map" class="content-section">
+            <h2 class="section-title">🗺️ 交通指引</h2>
+            <div class="brand-card map-info">
+                <h3>📍 详细地址</h3>
+                <p><strong>瑶海天地 HAI STREET 中央大道</strong></p>
+                <p>合肥市瑶海区东二环路与裕溪路交口</p>
+            </div>
+            <div class="brand-card map-info">
+                <h3>🚇 公共交通</h3>
+                <p><strong>地铁：</strong>1号线【合工大南区】站 C 出口，步行约 800 米。</p>
+                <p><strong>公交：</strong>乘 6路、106路、137路至【周谷堆】站下车即达。</p>
+            </div>
+            <div class="brand-card map-info">
+                <h3>🚗 自驾停车</h3>
+                <p>导航至“瑶海天地”。</p>
+                <p>商场配备大型地下停车场，凭活动现场消费小票可兑换 <strong>2小时免费停车券</strong>。</p>
+            </div>
+            <div class="brand-card map-info">
+                <h3>🚶 现场动线建议</h3>
+                <p>1. 进门先拿纸质地图（如有）。</p>
+                <p>2. 逆时针绕场一圈，先试吃再决定购买。</p>
+                <p>3. 集章点在服务中心（通常在入口处）。</p>
+            </div>
+        </div>
+
+        <!-- 4. 福利 Section -->
+        <div id="gift" class="content-section">
+            <h2 class="section-title">🎁 福利兑换</h2>
+            <div class="brand-card">
+                <h3>🎫 集章换礼</h3>
+                <ul>
+                    <li>在任意摊位消费，即可获得一枚印章。</li>
+                    <li><strong>3个章：</strong>兑换限定冰箱贴（颜值超高）。</li>
+                    <li><strong>5个章：</strong>兑换定制帆布袋（每天限量，建议中午前搞定）。</li>
+                </ul>
+            </div>
+            <div class="brand-card">
+                <h3>🐶 特别彩蛋</h3>
+                <p><strong>厂里小狗派对：</strong>4月25日-26日举行。</p>
+                <p>活动包含萌宠巡游、创意走秀、汪星人敏捷赛。</p>
+                <p>即使不带狗也能去围观撸狗，治愈满分！</p>
+            </div>
+            <div class="brand-card">
+                <h3>💰 省钱秘籍</h3>
+                <ul>
+                    <li><span class="tip-tag">必试</span> <strong>10元档：</strong>春日谷大鼓、五月面包社卜卜面包。</li>
+                    <li><span class="tip-tag">白嫖</span> <strong>全场试吃：</strong>几乎每家都有试吃！建议先逛一圈吃饱再决定买哪几个。</li>
+                    <li><span class="tip-tag">集章</span> <strong>换周边：</strong>买便宜的小点心（如曲奇）凑章，成本低。</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部导航栏 -->
+    <div class="bottom-bar">
+        <button class="bar-item active" onclick="switchTab('home', this)"><span>🏠</span>首页</button>
+        <button class="bar-item" onclick="switchTab('list', this)"><span>📋</span>清单</button>
+        <button class="bar-item" onclick="switchTab('map', this)"><span>🗺️</span>地图</button>
+        <button class="bar-item" onclick="switchTab('gift', this)"><span>🎁</span>福利</button>
+    </div>
+
+    <script>
+        // 启动弹窗控制
+        function closeWelcomeModal() {
+            const modal = document.getElementById('welcomeModal');
+            modal.classList.remove('show');
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 300);
+        }
+
+        // 初始化清单（从localStorage加载）
+        let checklistData = JSON.parse(localStorage.getItem('breadChecklist')) || [];
+        
+        // 渲染清单并更新统计
+        function renderChecklist() {
+            const checklistEl = document.getElementById('checklist');
+            checklistEl.innerHTML = '';
+            
+            checklistData.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `checklist-item ${item.done ? 'done' : ''}`;
+                itemDiv.innerHTML = `
+                    <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDone(${index})">
+                    <label>${item.text}</label>
+                    <button onclick="removeItem(${index})">✕</button>
+                `;
+                checklistEl.appendChild(itemDiv);
+            });
+            
+            updateStats();
+        }
+        
+        // 更新统计
+        function updateStats() {
+            const total = checklistData.length;
+            const done = checklistData.filter(item => item.done).length;
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('doneCount').textContent = done;
+        }
+        
+        // 底部导航切换
+        function switchTab(tabId, element) {
+            const sections = document.getElementsByClassName('content-section');
+            for (let i = 0; i < sections.length; i++) {
+                sections[i].classList.remove('active');
+            }
+            document.getElementById(tabId).classList.add('active');
+            
+            const items = document.getElementsByClassName('bar-item');
+            for (let i = 0; i < items.length; i++) {
+                items[i].classList.remove('active');
+            }
+            element.classList.add('active');
+            
+            window.scrollTo(0, 0);
+        }
+        
+        // 添加清单项
+        function addItem() {
+            const input = document.getElementById('newItemInput');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            // 检查是否已存在（忽略大小写和空格）
+            const exists = checklistData.some(item => item.text.toLowerCase() === text.toLowerCase());
+            if (exists) {
+                showToast('⚠️ 这个已经在清单里啦！');
+                return;
+            }
+            
+            checklistData.push({ text, done: false });
+            localStorage.setItem('breadChecklist', JSON.stringify(checklistData));
+            renderChecklist();
+            input.value = '';
+            showToast('✅ 已添加到清单');
+        }
+        
+        // 从推荐列表添加
+        function addProductFromRecommend(text) {
+            const exists = checklistData.some(item => item.text.toLowerCase() === text.toLowerCase());
+            if (exists) {
+                showToast('⚠️ 这个已经在清单里啦！');
+                return;
+            }
+            
+            checklistData.push({ text, done: false });
+            localStorage.setItem('breadChecklist', JSON.stringify(checklistData));
+            renderChecklist();
+            showToast('✅ 已添加到清单');
+        }
+        
+        // 切换完成状态
+        function toggleDone(index) {
+            checklistData[index].done = !checklistData[index].done;
+            localStorage.setItem('breadChecklist', JSON.stringify(checklistData));
+            renderChecklist();
+        }
+        
+        // 删除清单项
+        function removeItem(index) {
+            checklistData.splice(index, 1);
+            localStorage.setItem('breadChecklist', JSON.stringify(checklistData));
+            renderChecklist();
+            showToast('🗑️ 已从清单移除');
+        }
+        
+        // 清空清单
+        function clearChecklist() {
+            if (checklistData.length === 0) return;
+            if (confirm('确定要清空所有清单吗？')) {
+                checklistData = [];
+                localStorage.removeItem('breadChecklist');
+                renderChecklist();
+                showToast('🧹 清单已清空');
+            }
+        }
+        
+        // Toast提示
+        function showToast(message) {
+            // 移除现有的toast
+            const existingToast = document.querySelector('.toast-message');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast-message';
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: #333;
+                color: white;
+                padding: 10px 20px;
+                border-radius: 20px;
+                z-index: 9999;
+                font-size: 14px;
+                opacity: 0;
+                transition: opacity 0.3s;
+            `;
+            document.body.appendChild(toast);
+            
+            // 触发重排以启用过渡
+            toast.offsetHeight;
+            toast.style.opacity = '1';
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 1500);
+        }
+        
+        // 允许按回车键添加
+        document.getElementById('newItemInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addItem();
+        });
+        
+        // 初始渲染
+        renderChecklist();
+    </script>
+</body>
+</html>
